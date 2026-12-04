@@ -7,7 +7,7 @@
 ~~~sh
 # Непосредственно сравнить вершины веток; head по умолчанию HEAD.
 scopetrace compare --base main --head feature
-scopetrace compare --base v0.4.2 --head HEAD --format json --output changes.json
+scopetrace compare --base main --head HEAD --format json --output changes.json
 # Изменения PR от единственного общего предка.
 scopetrace compare --base origin/main --head feature --merge-base --format markdown
 # Политика ревью: повышение прав и неопределённые сравнения блокируют проверку.
@@ -69,6 +69,8 @@ null означает отсутствие отслеживаемого файл
 Скопируйте [github-permission-diff.yml](../examples/github-permission-diff.yml) в .github/workflows приложения. Workflow с read-only pull_request получает данные приложения с полной историей, отдельно собирает анализатор на проверенном полном SHA, сравнивает фактические base/head SHA события от merge-base, прикладывает Markdown к job summary проверки и выдаёт warning/падение при повышениях либо unknown. Зависимости и скрипты приложения не запускаются. Merge checkout используется только как источник Git-объектов, его файлы не становятся сравниваемыми base/head.
 
 Достаточно contents: read; не нужны PR write-токен, npm-секрет, pull_request_target и bot comment. Fork PR работают с тем же read-only событием с учётом настроек одобрения репозитория. Отсутствующие/устаревшие объекты события дают ошибку: получите правильную историю и повторите, не подменяйте refs. Обновления SHA инструмента требуют ревью. Сам ScopeTrace использует [тот же workflow](https://github.com/sinzbtw/scopetrace/blob/main/.github/workflows/permission-diff.yml) с явной .github-конфигурацией; доступен ручной запуск для проверки.
+
+При ручном запуске примера укажите оба локальных ref приложения. Если ветка или тег ещё не получены, сначала получите нужную историю.
 
 ## Локальная безопасность
 

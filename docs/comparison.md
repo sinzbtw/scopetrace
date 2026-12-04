@@ -7,7 +7,7 @@ ScopeTrace 0.5.0 adds a separate compare command to report changes to committed 
 ~~~sh
 # Direct comparison of branch tips; head defaults to HEAD.
 scopetrace compare --base main --head feature
-scopetrace compare --base v0.4.2 --head HEAD --format json --output changes.json
+scopetrace compare --base main --head HEAD --format json --output changes.json
 # PR-style changes relative to the unique common ancestor.
 scopetrace compare --base origin/main --head feature --merge-base --format markdown
 # Review policy: block known increases and unreviewable comparisons.
@@ -69,6 +69,8 @@ null configurations represent an absent tracked declaration file, not empty runt
 Copy [github-permission-diff.yml](../examples/github-permission-diff.yml) into the application's .github/workflows. The read-only pull_request workflow checks out application data with complete history, builds a separately pinned reviewed analyzer, compares the event's actual base/head SHAs using their merge base, attaches Markdown to the check's job summary, and emits a review warning/failing check for increases or unknown cases. It installs no application dependencies and runs no application scripts. The merge checkout supplies Git objects; its files are not the baseline/head inputs.
 
 Use permissions contents: read; no PR write token, custom npm token, pull_request_target or bot comment is needed. Fork PRs use the same read-only event subject to repository approval settings. Missing/outdated event objects fail safely; fetch/retry the correct history rather than falling back to a different ref. Review full analyzer SHA updates before changing the pin. ScopeTrace itself runs the [same workflow](https://github.com/sinzbtw/scopetrace/blob/main/.github/workflows/permission-diff.yml) against its explicit .github config and supports a manual comparison for verification.
+
+For a manual run of the example, enter both application refs. Make sure the checked-out repository contains those refs and their history.
 
 ## Local safety and boundaries
 

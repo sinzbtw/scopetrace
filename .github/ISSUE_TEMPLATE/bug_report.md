@@ -32,7 +32,7 @@ Use invented identifiers and credentials. Include only the smallest example need
 - ScopeTrace version (`scopetrace --version`):
 - Node.js version (`node --version`):
 - Operating system:
-- Installation method (source checkout or release archive):
+- Installation method (npm, source checkout, or release archive):
 
 ## Checks
 

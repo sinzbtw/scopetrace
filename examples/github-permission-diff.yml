@@ -8,12 +8,10 @@ on:
         description: Local base branch, tag or commit (manual runs)
         type: string
         required: true
-        default: v0.4.2
       head:
         description: Local head branch, tag or commit (manual runs)
         type: string
         required: true
-        default: main
 permissions:
   contents: read
 jobs:
@@ -30,7 +28,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sinzbtw/scopetrace
-          ref: ce8aafecd56106adfec4f92c6a9c620d32536d8e
+          ref: 7fba7c80e9103908321f31f556138029a43ffc90 # ScopeTrace v0.6.1
           path: tool
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -50,7 +48,7 @@ jobs:
           HEAD_REF: ${{ github.event.pull_request.head.sha || inputs.head }}
         run: |
           set +e
-          node ../tool/dist/cli/main.js compare --base "$BASE_REF" --head "$HEAD_REF" --merge-base  --format markdown --output "$RUNNER_TEMP/permissions.md" --fail-on medium --fail-on-unknown
+          node ../tool/dist/cli/main.js compare --base "$BASE_REF" --head "$HEAD_REF" --merge-base --format markdown --output "$RUNNER_TEMP/permissions.md" --fail-on medium --fail-on-unknown
           status=$?
           set -e
           if [ "$status" -gt 1 ]; then exit "$status"; fi

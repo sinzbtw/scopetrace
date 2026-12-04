@@ -129,6 +129,15 @@ for (const file of ['examples/github-permission-diff.yml', '.github/workflows/pe
  const steps = workflow.jobs.permissions.steps;
  const app = steps.find(s => s.with?.path === 'app');assert.equal(app.with['fetch-depth'], 0);assert.equal(app.with['persist-credentials'], false);
  const tool = steps.find(s => s.with?.path === 'tool');assert.match(tool.with.ref, /^[0-9a-f]{40}$/);
+ if (file.startsWith('examples/')) {
+  const inputs = workflow.on.workflow_dispatch.inputs;
+  assert.deepEqual(Object.keys(inputs).sort(), ['base', 'head']);
+  for (const input of Object.values(inputs)) {
+   assert.equal(input.required, true);
+   assert.equal(input.type, 'string');
+   assert.equal(Object.hasOwn(input, 'default'), false);
+  }
+ }
  const compare = steps.find(s => s.id === 'compare');assert.equal(compare['working-directory'], 'app');
  assert.match(compare.env.BASE_REF, /pull_request.base.sha/);assert.match(compare.env.HEAD_REF, /pull_request.head.sha/);
  assert.match(compare.run, /--merge-base/);assert.match(compare.run, /--fail-on medium/);assert.match(compare.run, /--fail-on-unknown/);

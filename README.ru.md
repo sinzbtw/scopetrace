@@ -2,11 +2,51 @@
 
 # ScopeTrace
 
-[![CI](https://github.com/sinzbtw/scopetrace/actions/workflows/ci.yml/badge.svg)](https://github.com/sinzbtw/scopetrace/actions/workflows/ci.yml) [![CodeQL](https://github.com/sinzbtw/scopetrace/actions/workflows/codeql.yml/badge.svg)](https://github.com/sinzbtw/scopetrace/actions/workflows/codeql.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/sinzbtw/scopetrace/actions/workflows/ci.yml/badge.svg)](https://github.com/sinzbtw/scopetrace/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/%40nesinz%2Fscopetrace)](https://www.npmjs.com/package/@nesinz/scopetrace)
 
 Локальный статический анализ **scopes GitHub OAuth Apps**, **read/write permissions GitHub Apps** и **Google OAuth scopes (Gmail, Drive, Calendar)** в JavaScript и TypeScript. Сопоставление объявленных прав с поддерживаемыми API-операциями: позиции в коде, обоснования и официальная документация.
 
 [Лицензия MIT](LICENSE) · Node.js 22+ · Версия 0.6.1
+
+<a name="установка"></a>
+
+## Быстрый старт
+
+Пакет называется [`@nesinz/scopetrace`](https://www.npmjs.com/package/@nesinz/scopetrace), команда — `scopetrace`. Запуск без глобальной установки:
+
+~~~sh
+npm exec --yes --ignore-scripts --package=@nesinz/scopetrace@0.6.1 -- scopetrace --version
+~~~
+
+В пустом каталоге создайте `scopetrace.config.json`:
+
+~~~json
+{
+  "provider": "github-oauth",
+  "declaredScopes": [],
+  "include": ["src/**/*.js"]
+}
+~~~
+
+Сохраните пример в `src/app.js`. Для проверки запускать его не нужно:
+
+~~~js
+import { Octokit } from '@octokit/rest';
+const github = new Octokit();
+github.rest.users.listEmailsForAuthenticatedUser();
+~~~
+
+Из каталога с конфигурацией запустите:
+
+~~~sh
+npm exec --yes --ignore-scripts --package=@nesinz/scopetrace@0.6.1 -- scopetrace scan --fail-on medium
+~~~
+
+Отчёт покажет `insufficient` для `GET /user/emails` в `src/app.js:3:1`. Код завершения — `1`. Добавьте `"user:email"` в `declaredScopes` и повторите команду. Результат меняется на `observed`, код завершения — `0`. Токен и установка Octokit для примера не нужны.
+
+Для постоянной команды установите пакет через `npm install --global --ignore-scripts @nesinz/scopetrace`. Для сборки из checkout используйте Node.js 22.13+ либо актуальные 24/26, затем `npm ci --ignore-scripts` и `npm run build`.
+
+В своём приложении создайте стартовую конфигурацию через `scopetrace init`, `scopetrace init --provider github-app` или `scopetrace init --provider google-oauth`. Укажите объявления прав и область сканирования. См. [GitHub Apps](docs/github-apps.md), [Google OAuth](docs/google-oauth.ru.md), [сравнение веток и PR](docs/comparison.ru.md) и [экспорт SARIF](docs/sarif.ru.md).
 
 ## Зачем нужен ScopeTrace
 
@@ -37,47 +77,6 @@
 Каждый обнаруженный вызов сравнивается с одной моделью авторизации и одним набором объявленных прав. Анализ не отслеживает токены, не проверяет достижимость, содержимое ответов, выданные права, доступ пользователя, SSO и политики организаций. Распознаваемые собственные транспорты/base URL Octokit дают unknown. Видимость репозитория не угадывается.
 
 Возможный избыток всегда имеет низкую уверенность. Перед сокращением прав проверьте исключения, unknown-вызовы и поведение приложения. Полнота обхода означает обработку выбранных файлов в пределах лимитов, а не исследование всего поведения приложения.
-
-## Установка
-
-Установите **@nesinz/scopetrace** из npm; команда CLI остаётся **scopetrace**. Пакет без scope принадлежит другому издателю.
-
-```sh
-npm install --global @nesinz/scopetrace --ignore-scripts
-scopetrace --version
-```
-
-Релизы используют GitHub OIDC и provenance: [инструкция npm](docs/publishing.ru.md). Также можно собрать публичные исходники:
-
-```sh
-git clone https://github.com/sinzbtw/scopetrace.git
-cd scopetrace
-npm ci --ignore-scripts
-npm run build
-node dist/cli/main.js --help
-```
-
-Для CLI нужен Node.js 22+. Для проверок разработки — Node.js 22.13+ либо актуальная версия 24/26. При желании установите собранную копию как команду через `npm install --global . --ignore-scripts`. При установке из реестра используется готовая сборка, отдельная компиляция не нужна.
-
-## Быстрый старт
-
-После установки собранной команды запустите в корне приложения:
-
-```sh
-scopetrace init
-# Отредактируйте scopetrace.config.json: объявите scopes и выберите исходники.
-scopetrace scan
-scopetrace scan --format json --output report.json
-scopetrace scan --format markdown --output report.md
-scopetrace scan --format sarif --output report.sarif
-scopetrace scan --fail-on high
-```
-
-Без глобальной установки замените `scopetrace` на `node /absolute/path/to/scopetrace/dist/cli/main.js`, оставаясь в корне приложения. На Windows используйте фактический абсолютный Windows-путь.
-
-Для новой конфигурации GitHub App используйте `scopetrace init --provider github-app` вместо обычного init. Настройки, семантика read/write и ограничения описаны в [руководстве GitHub Apps](docs/github-apps.md).
-
-Для Google OAuth используйте `scopetrace init --provider google-oauth`. Настройки, условный доступ к ресурсам и категории sensitive/restricted описаны в [руководстве Google OAuth](docs/google-oauth.ru.md). Неподтверждённая категория остаётся unknown.
 
 ## Конфигурация
 
@@ -129,7 +128,7 @@ scopetrace scan --fail-on high
 
 Код **0**: проверка завершена; **1**: недостаточность прав достигла порога важности со средней/высокой уверенностью; **2**: ошибка выполнения/конфигурации. Пороги: info, low, medium, high. Unknown и возможный избыток не вызывают код 1. Пустой/усечённый анализ явно отмечается incomplete/unknown и сам по себе не блокирует проверку.
 
-## Реальные примеры
+## Пример из исходного checkout
 
 ```ts
 import { Octokit as GitHub } from '@octokit/rest';
@@ -166,6 +165,8 @@ ID показан схематично: реальные значения зав
 Категории: observed, possibly_excessive, insufficient, unknown, not_applicable.
 
 ## CI/CD
+
+Код `0` означает, что настроенный порог `scan` не сработал. Проверьте `analysis.complete`, пропуски и результаты `unknown` вручную. Для `compare` есть отдельный `--fail-on-unknown`.
 
 [CI](.github/workflows/ci.yml) проверяет Windows/Linux на Node.js 22/24/26: типизацию, ESLint, unit/integration-тесты с покрытием, сборку и запуск/gate собранного CLI для всех трёх моделей. Права ограничены чтением, Actions закреплены по SHA.
 
