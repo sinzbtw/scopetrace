@@ -85,7 +85,7 @@ export async function runCli(args: string[], cwd: string, io: CliIO): Promise<nu
   const format = values.format ?? 'text';
   if (!['text', 'json', 'markdown', 'sarif'].includes(format)) throw new Error('Format must be text, json, markdown or sarif.');
   const threshold = values['fail-on'];
-  if (threshold && !['info', 'low', 'medium', 'high'].includes(threshold)) throw new Error('Invalid --fail-on severity.');
+  if (threshold !== undefined && !['info', 'low', 'medium', 'high'].includes(threshold)) throw new Error('Invalid --fail-on severity.');
   if (command === 'compare') {
    if (!values.base) throw new Error('Compare requires --base with an explicitly selected local Git ref.');
    if (format === 'sarif') throw new Error('Compare supports text, json or markdown; scan SARIF output remains unchanged.');

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.6.1 — 2026-12-04
+
+- Reject an empty `--fail-on=` value in `scan` and `compare` with exit code 2.
+- Update development dependencies, including Vitest, minimatch and cross-spawn, and refresh pinned CodeQL Actions.
+
 ## 0.6.0 — 2026-11-19
 
 - Recognize shared Octokit clients in GitHub OAuth and GitHub App scans when a selected source file imports a named `export const` over an explicit relative path. Report evidence at the call site, including TypeScript imports that use the emitted `.js` extension.

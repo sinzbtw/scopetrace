@@ -17,7 +17,7 @@ describe('CLI integration',()=>{
   const dir=await fixture();
   expect((await run([],dir)).stdout).toContain('Usage:');
   expect((await run(['--help'],dir)).code).toBe(0);
-  expect((await run(['--version'],dir)).stdout.trim()).toBe('0.6.0');
+  expect((await run(['--version'],dir)).stdout.trim()).toBe('0.6.1');
   const rules=await run(['rules'],dir);expect(rules.code).toBe(0);expect(rules.stdout).toContain('gh.email.list');expect(rules.stdout).toContain('https://docs.github.com/');
  });
  it('initializes exclusively and rejects command/options errors',async()=>{
@@ -36,6 +36,15 @@ describe('CLI integration',()=>{
   expect(report.schemaVersion).toBe('1.0.0');expect(report.operations).toHaveLength(3);
   expect(report.findings.some((f:{category:string})=>f.category==='insufficient')).toBe(true);
   expect((await run(['scan'],dir)).code).toBe(0);
+ });
+ it('rejects an explicit empty severity threshold for scan and compare',async()=>{
+  const dir=path.resolve('tests/fixtures/basic');
+  for(const args of [['scan'],['compare','--base','HEAD']]){
+   const result=await run([...args,'--fail-on='],dir);
+   expect(result.code).toBe(2);
+   expect(result.stdout).toBe('');
+   expect(result.stderr).toContain('Invalid --fail-on severity.');
+  }
  });
  it('supports a custom config and exclusive JSON/Markdown export',async()=>{
   const dir=await fixture();
