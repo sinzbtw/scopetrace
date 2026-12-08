@@ -48,6 +48,12 @@ for (const [fixture, provider, schema] of [['basic', 'github-oauth', '1.0.0'], [
  if (JSON.stringify(restored) !== JSON.stringify(report.findings)) throw new Error('Finding confidence/evidence lost.');
  console.log('Installed ' + provider + ': JSON, SARIF, public API, metadata and exit gate passed.');
 }
+const unknownGate = spawnSync(process.execPath, [cli, 'scan', '--format', 'json', '--fail-on-unknown'], {
+ cwd: path.join(root, 'tests/fixtures/google-oauth'), encoding: 'utf8'
+});
+if (unknownGate.status !== 1 || unknownGate.stderr || !JSON.parse(unknownGate.stdout).findings.some(f => f.category === 'unknown')) {
+ throw new Error('Packed CLI unknown review gate failed.');
+}
 const comparisonSchema = new Ajv2020({ strict: true }).compile(JSON.parse(fs.readFileSync(path.join(installed, 'schemas/comparison-report.schema.json'), 'utf8')));
 const oldConfig = api.configSchema.parse({ provider: 'github-oauth', declaredScopes: ['user:email'] });
 const newConfig = api.configSchema.parse({ provider: 'github-oauth', declaredScopes: ['user'] });

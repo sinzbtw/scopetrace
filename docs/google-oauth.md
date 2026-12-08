@@ -88,7 +88,7 @@ A sensitive/restricted label is not a vulnerability or a determination that this
 
 Google JSON uses [schemaVersion 3.0.0](../schemas/google-oauth-report.schema.json). GitHub schemas 1.0.0/2.0.0 remain unchanged. Reports include exact known declarations, scope assessments, conditional alternatives, stable evidence IDs and low-confidence suggestedScopes.
 
-Unknown scope values are redacted and prevent firm insufficiency conclusions where they might matter. Login scopes such as openid/email/profile are outside this resource model and are not proven unnecessary. Unknown/sensitivity review findings do not block CI; only sufficiently confident insufficient findings meet fail-on thresholds.
+Unknown scope values are redacted and prevent firm insufficiency conclusions where they might matter. Login scopes such as openid/email/profile are outside this resource model and are not proven unnecessary. Use `scan --fail-on-unknown` to require review of `unknown` findings or incomplete analysis. `--fail-on` applies to sufficiently confident insufficient findings.
 
 No code runs, no token is read and no network request occurs during scan. Only categorical parameter facts are retained: response format, query presence and metadata/content intent. User IDs, addresses, file/calendar IDs, query values, bodies, headers, API keys and auth strings are omitted. Credential identity, actual grants, incremental consent, API-key/public authorization and service-account delegation are not verified.
 

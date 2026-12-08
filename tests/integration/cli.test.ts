@@ -17,14 +17,14 @@ describe('CLI integration',()=>{
   const dir=await fixture();
   expect((await run([],dir)).stdout).toContain('Usage:');
   expect((await run(['--help'],dir)).code).toBe(0);
-  expect((await run(['--version'],dir)).stdout.trim()).toBe('0.6.1');
+  expect((await run(['--version'],dir)).stdout.trim()).toBe('0.7.0');
   const rules=await run(['rules'],dir);expect(rules.code).toBe(0);expect(rules.stdout).toContain('gh.email.list');expect(rules.stdout).toContain('https://docs.github.com/');
  });
  it('initializes exclusively and rejects command/options errors',async()=>{
   const dir=await fixture();expect((await run(['init'],dir)).code).toBe(0);
   const before=await readFile(path.join(dir,'scopetrace.config.json'),'utf8');
   expect((await run(['init'],dir)).code).toBe(2);expect(await readFile(path.join(dir,'scopetrace.config.json'),'utf8')).toBe(before);
-  for(const args of [['unknown'],['scan','extra'],['init','--format','json'],['scan','--format','csv'],['scan','--fail-on','fatal'],['scan','--unknown=SENTINEL']]){
+  for(const args of [['unknown'],['scan','extra'],['init','--format','json'],['init','--fail-on-unknown'],['rules','--fail-on-unknown'],['scan','--format','csv'],['scan','--fail-on','fatal'],['scan','--unknown=SENTINEL']]){
    const result=await run(args,dir);expect(result.code).toBe(2);expect(result.stdout).toBe('');expect(result.stderr).not.toContain('SENTINEL');
   }
  });
@@ -45,6 +45,40 @@ describe('CLI integration',()=>{
    expect(result.stdout).toBe('');
    expect(result.stderr).toContain('Invalid --fail-on severity.');
   }
+ });
+ it('gates unknown findings even after a complete scan and preserves the report',async()=>{
+  const dir=await fixture();
+  await writeFile(path.join(dir,'scopetrace.config.json'),JSON.stringify({provider:'github-app',tokenType:'installation',declaredPermissions:{}}));
+  await writeFile(path.join(dir,'app.ts'),"fetch('https://api.github.com/repos/example/sample');");
+  const args=['scan','--format','json','--fail-on','info'];
+  const baseline=await run(args,dir);
+  expect(baseline.code).toBe(0);
+  const report=JSON.parse(baseline.stdout);
+  expect(report.analysis.complete).toBe(true);
+  expect(report.findings).toEqual([expect.objectContaining({category:'unknown'})]);
+  expect(await run([...args,'--fail-on-unknown'],dir)).toEqual({code:1,stdout:baseline.stdout,stderr:''});
+ });
+ it('gates an empty scan and writes the report before returning exit code 1',async()=>{
+  const dir=await fixture();
+  await writeFile(path.join(dir,'scopetrace.config.json'),JSON.stringify({provider:'github-oauth',declaredScopes:[]}));
+  expect((await run(['scan'],dir)).code).toBe(0);
+  const args=['scan','--fail-on-unknown','--format','json','--output','report.json'];
+  expect(await run(args,dir)).toEqual({code:1,stdout:'',stderr:''});
+  const report=JSON.parse(await readFile(path.join(dir,'report.json'),'utf8'));
+  expect(report.analysis).toMatchObject({complete:false,notices:[{code:'no-files'}]});
+  expect((await run(args,dir)).code).toBe(2);
+ });
+ it('keeps insufficiency thresholds independent from unknown review',async()=>{
+  const dir=await fixture();
+  await writeFile(path.join(dir,'scopetrace.config.json'),JSON.stringify({provider:'github-oauth',declaredScopes:['workflow']}));
+  await writeFile(path.join(dir,'app.ts'),"fetch('https://api.github.com/user/emails');");
+  const args=['scan','--format','json','--fail-on-unknown'];
+  const result=await run(args,dir);
+  expect(result.code).toBe(0);
+  const report=JSON.parse(result.stdout);
+  expect(report.analysis.complete).toBe(true);
+  expect(report.findings.map((f:{category:string})=>f.category).sort()).toEqual(['insufficient','possibly_excessive']);
+  expect(await run([...args,'--fail-on','medium'],dir)).toEqual({code:1,stdout:result.stdout,stderr:''});
  });
  it('supports a custom config and exclusive JSON/Markdown export',async()=>{
   const dir=await fixture();

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.7.0 — 2026-12-08
+
+- Add `scan --fail-on-unknown` for all providers. Return exit code 1 when a scan reports an unknown finding or incomplete analysis. The report is available before exit, and `--fail-on` can be enabled independently.
+
 ## 0.6.1 — 2026-12-04
 
 - Reject an empty `--fail-on=` value in `scan` and `compare` with exit code 2.

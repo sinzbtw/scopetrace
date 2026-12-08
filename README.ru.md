@@ -6,7 +6,7 @@
 
 Локальный статический анализ **scopes GitHub OAuth Apps**, **read/write permissions GitHub Apps** и **Google OAuth scopes (Gmail, Drive, Calendar)** в JavaScript и TypeScript. Сопоставление объявленных прав с поддерживаемыми API-операциями: позиции в коде, обоснования и официальная документация.
 
-[Лицензия MIT](LICENSE) · Node.js 22+ · Версия 0.6.1
+[Лицензия MIT](LICENSE) · Node.js 22+ · Версия 0.7.0
 
 <a name="установка"></a>
 
@@ -15,7 +15,7 @@
 Пакет называется [`@nesinz/scopetrace`](https://www.npmjs.com/package/@nesinz/scopetrace), команда — `scopetrace`. Запуск без глобальной установки:
 
 ~~~sh
-npm exec --yes --ignore-scripts --package=@nesinz/scopetrace@0.6.1 -- scopetrace --version
+npm exec --yes --ignore-scripts --package=@nesinz/scopetrace@0.7.0 -- scopetrace --version
 ~~~
 
 В пустом каталоге создайте `scopetrace.config.json`:
@@ -39,7 +39,7 @@ github.rest.users.listEmailsForAuthenticatedUser();
 Из каталога с конфигурацией запустите:
 
 ~~~sh
-npm exec --yes --ignore-scripts --package=@nesinz/scopetrace@0.6.1 -- scopetrace scan --fail-on medium
+npm exec --yes --ignore-scripts --package=@nesinz/scopetrace@0.7.0 -- scopetrace scan --fail-on medium
 ~~~
 
 Отчёт покажет `insufficient` для `GET /user/emails` в `src/app.js:3:1`. Код завершения — `1`. Добавьте `"user:email"` в `declaredScopes` и повторите команду. Результат меняется на `observed`, код завершения — `0`. Токен и установка Octokit для примера не нужны.
@@ -117,6 +117,7 @@ npm exec --yes --ignore-scripts --package=@nesinz/scopetrace@0.6.1 -- scopetrace
 | `scopetrace scan --format text\|json\|markdown\|sarif` | Выбрать формат |
 | `scopetrace scan --output report.json` | Создать новый файл отчёта |
 | `scopetrace scan --fail-on high` | Блокировать достаточно уверенную нехватку прав |
+| `scopetrace scan --fail-on-unknown` | Требовать ревью находок `unknown` или неполного анализа |
 | `scopetrace rules` | OAuth-правила, альтернативы, условия и источники |
 | `scopetrace init --provider github-app` | Создать конфигурацию App permissions |
 | `scopetrace rules --provider github-app` | Правила App permissions и источники |
@@ -126,7 +127,7 @@ npm exec --yes --ignore-scripts --package=@nesinz/scopetrace@0.6.1 -- scopetrace
 
 Выходной файл не должен существовать; родительские каталоги должны существовать и не разрешаться через ссылки. JSON/SARIF stdout содержит только отчёт, ошибки идут в stderr.
 
-Код **0**: проверка завершена; **1**: недостаточность прав достигла порога важности со средней/высокой уверенностью; **2**: ошибка выполнения/конфигурации. Пороги: info, low, medium, high. Unknown и возможный избыток не вызывают код 1. Пустой/усечённый анализ явно отмечается incomplete/unknown и сам по себе не блокирует проверку.
+Код `0` означает, что заданные условия блокировки не сработали. `--fail-on` возвращает `1`, если найдена нехватка прав со средней или высокой уверенностью и достигнут порог `info`, `low`, `medium` или `high`. `--fail-on-unknown` возвращает `1`, если есть находка `unknown` или `analysis.complete` равен `false`. Флаги действуют независимо, а отчёт записывается до выхода с кодом `1`. Ошибка выполнения или конфигурации возвращает `2`. Возможный избыток прав требует ручной проверки.
 
 ## Пример из исходного checkout
 
@@ -166,7 +167,7 @@ ID показан схематично: реальные значения зав
 
 ## CI/CD
 
-Код `0` означает, что настроенный порог `scan` не сработал. Проверьте `analysis.complete`, пропуски и результаты `unknown` вручную. Для `compare` есть отдельный `--fail-on-unknown`.
+Чтобы блокировать CI при уверенной нехватке прав уровня `high`, находках `unknown` или неполном анализе, запустите `scopetrace scan --fail-on high --fail-on-unknown`.
 
 [CI](.github/workflows/ci.yml) проверяет Windows/Linux на Node.js 22/24/26: типизацию, ESLint, unit/integration-тесты с покрытием, сборку и запуск/gate собранного CLI для всех трёх моделей. Права ограничены чтением, Actions закреплены по SHA.
 

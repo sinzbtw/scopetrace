@@ -16,7 +16,7 @@ Node.js 22+ · [MIT license](LICENSE) · Local analysis without credentials
 Run [@nesinz/scopetrace](https://www.npmjs.com/package/@nesinz/scopetrace) from npm without installing it globally:
 
 ~~~sh
-npm exec --yes --ignore-scripts --package=@nesinz/scopetrace@0.6.1 -- scopetrace --version
+npm exec --yes --ignore-scripts --package=@nesinz/scopetrace@0.7.0 -- scopetrace --version
 ~~~
 
 In an empty directory, create `scopetrace.config.json`:
@@ -40,7 +40,7 @@ github.rest.users.listEmailsForAuthenticatedUser();
 From the directory that contains the config, run:
 
 ~~~sh
-npm exec --yes --ignore-scripts --package=@nesinz/scopetrace@0.6.1 -- scopetrace scan --fail-on medium
+npm exec --yes --ignore-scripts --package=@nesinz/scopetrace@0.7.0 -- scopetrace scan --fail-on medium
 ~~~
 
 The report includes an `insufficient` finding at `src/app.js:3:1` for `GET /user/emails` and explains the `user:email` requirement. The command exits `1`.
@@ -65,9 +65,10 @@ Select a different provider with `scopetrace init --provider github-app` or `sco
 scopetrace scan
 scopetrace scan --format json --output report.json
 scopetrace scan --fail-on high
+scopetrace scan --fail-on high --fail-on-unknown
 ~~~
 
-`scan` exits `1` if an insufficient finding meets the requested severity with medium or high confidence. It exits `2` for a configuration or execution error. A `0` exit means the configured gate did not trigger. Review `analysis.complete`, scan notices, and `unknown` findings before acting, including on successful CI runs. Possible excess is a review lead. Calls may be unreachable, use different credentials, or rely on authorization behavior outside the supported analysis.
+`--fail-on` exits `1` if an insufficient finding meets the requested severity with medium or high confidence. `--fail-on-unknown` also exits `1` when the report contains an `unknown` finding or `analysis.complete` is `false`. The flags work independently and the report is written before exit `1`. A `0` exit means no configured gate triggered. Configuration and execution errors exit `2`. Possible excess is a review lead. Calls may be unreachable, use different credentials, or rely on authorization behavior outside the supported analysis.
 
 Options include `--config` for a JSON file within the application root, `--format text|json|markdown|sarif`, and `--output` for a new file. Use `scopetrace rules --provider github-app` to list a provider's rules and `scopetrace --help` for all options. The [read-only scan workflow](examples/github-actions.yml) builds a separately pinned analyzer and runs it against the application checkout.
 

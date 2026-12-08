@@ -11,7 +11,7 @@ scopetrace scan --format sarif --output report.sarif
 scopetrace scan --config config/permissions.json --format sarif --output gated.sarif --fail-on high
 ~~~
 
-Without --output, stdout contains only the SARIF JSON document. Existing output files are never overwritten. A complete export is written before exit 1 when the gate is met; execution/configuration failures return 2 and must not upload a stale report. The gate still considers only insufficient findings with medium/high confidence. Changing format does not change authorization analysis or provider JSON schema versions 1.0.0/2.0.0/3.0.0.
+Without `--output`, stdout contains only the SARIF JSON document. Existing output files are never overwritten. The report is written before exit `1` when a gate triggers. Execution or configuration failures return `2` and must prevent uploading a stale report. `--fail-on` applies to insufficient findings with medium or high confidence. Use `--fail-on-unknown` to require review of `unknown` findings or incomplete analysis. Changing format does not change authorization analysis or provider JSON schema versions 1.0.0/2.0.0/3.0.0.
 
 Programmatic use:
 

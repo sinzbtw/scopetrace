@@ -18,7 +18,7 @@ const help = `ScopeTrace — static GitHub and Google authorization analysis (No
 Usage:
   scopetrace init [--provider github-oauth|github-app|google-oauth]
   scopetrace scan [--config FILE] [--format text|json|markdown|sarif] [--output FILE]
-                  [--fail-on info|low|medium|high]
+                  [--fail-on info|low|medium|high] [--fail-on-unknown]
   scopetrace compare --base REF [--head REF | --pr NUMBER] [--merge-base]
                      [--config FILE] [--format text|json|markdown] [--output FILE]
                      [--fail-on info|low|medium|high] [--fail-on-unknown]
@@ -28,9 +28,10 @@ Usage:
 
 Run scan from the project root. Config paths must stay inside it.
 Output files are created exclusively: existing files are never overwritten.
---fail-on blocks insufficient findings at or above the severity with medium/high confidence.
-Exit codes: 0 successful scan, 1 threshold met, 2 execution/configuration error.
-Compare gates privilege increases; --fail-on-unknown requires review of incomplete comparisons.
+Scan --fail-on blocks insufficient findings at or above the severity with medium/high confidence.
+Scan --fail-on-unknown requires review of unknown findings or incomplete scans.
+Compare --fail-on gates privilege increases. Compare --fail-on-unknown requires review of incomplete comparisons.
+Exit codes: 0 no configured gate triggered, 1 review gate triggered, 2 execution/configuration error.
 Compare uses committed JSON declarations and locally available Git objects; it never fetches.
 Scan is local: no tokens, network calls or execution of project code.
 `;
@@ -60,8 +61,8 @@ export async function runCli(args: string[], cwd: string, io: CliIO): Promise<nu
   const command = positionals[0];
   if (!command && args.length === 0) { io.stdout(help); return 0; }
   if (positionals.length !== 1 || !['init', 'scan', 'rules', 'compare'].includes(command ?? '')) throw new Error('Expected one command: init, scan, rules or compare. See --help.');
-  if (command !== 'compare' && ['base', 'head', 'pr', 'merge-base', 'fail-on-unknown'].some(k => k in values)) throw new Error('Comparison options are only valid with compare.');
-  if (command !== 'scan' && command !== 'compare' && ['config', 'format', 'output', 'fail-on'].some(k => k in values)) throw new Error('Scan options are only valid with scan.');
+  if (command !== 'compare' && ['base', 'head', 'pr', 'merge-base'].some(k => k in values)) throw new Error('Comparison options are only valid with compare.');
+  if (command !== 'scan' && command !== 'compare' && ['config', 'format', 'output', 'fail-on', 'fail-on-unknown'].some(k => k in values)) throw new Error('Report and gate options are only valid with scan or compare.');
   if (values.provider && !['github-oauth', 'github-app', 'google-oauth'].includes(values.provider)) throw new Error('Provider must be github-oauth, github-app or google-oauth.');
   if (['scan', 'compare'].includes(command!) && values.provider) throw new Error('Select the scan provider in the JSON config.');
   if (command === 'init') {
@@ -103,6 +104,7 @@ export async function runCli(args: string[], cwd: string, io: CliIO): Promise<nu
   const output = render(report, format as Format, { configFile: path.relative(cwd, path.resolve(cwd, values.config ?? 'scopetrace.config.json')) });
   if (values.output) await writeNew(path.resolve(cwd, values.output), output);
   else io.stdout(output);
+  if (values['fail-on-unknown'] && (!report.analysis.complete || report.findings.some(f => f.category === 'unknown'))) return 1;
   return threshold && shouldFail(report, threshold as Severity) ? 1 : 0;
  } catch (error) {
   // Filesystem/JSON/parser errors may contain untrusted paths or source text.
