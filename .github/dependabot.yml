@@ -7,7 +7,6 @@ updates:
       day: monday
       time: '06:00'
       timezone: Etc/UTC
-    open-pull-requests-limit: 5
     # Compiler API migrations need review; Node types follow the minimum runtime.
     ignore:
       - dependency-name: typescript
@@ -32,7 +31,6 @@ updates:
       day: monday
       time: '06:00'
       timezone: Etc/UTC
-    open-pull-requests-limit: 5
     groups:
       github-actions:
         patterns: ['*']
